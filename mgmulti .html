@@ -1,0 +1,4360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#7c3aed">
+<title>MGMULTI — Play Anywhere</title>
+
+<style>
+*{
+box-sizing:border-box;
+-webkit-tap-highlight-color:transparent;
+}
+
+:root{
+--bg:#f5f5fa;
+--card:#fff;
+--text:#171720;
+--muted:#777786;
+--border:#e7e7ef;
+--primary:#7c3aed;
+--primary2:#a855f7;
+--danger:#ef4444;
+--success:#10b981;
+--shadow:0 10px 30px rgba(0,0,0,.08);
+}
+
+body.dark{
+--bg:#0d0d15;
+--card:#171722;
+--text:#f5f5f7;
+--muted:#9b9ba9;
+--border:#292938;
+--shadow:0 10px 30px rgba(0,0,0,.3);
+}
+
+body{
+margin:0;
+font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+background:var(--bg);
+color:var(--text);
+min-height:100vh;
+overflow-x:hidden;
+}
+
+button{
+border:0;
+font:inherit;
+cursor:pointer;
+}
+
+.app{
+max-width:900px;
+margin:auto;
+min-height:100vh;
+padding-bottom:85px;
+}
+
+header{
+padding:18px 18px 8px;
+display:flex;
+justify-content:space-between;
+align-items:center;
+}
+
+.logo{
+font-size:27px;
+font-weight:950;
+letter-spacing:-1px;
+}
+
+.logo span{
+color:var(--primary);
+}
+
+.icon-btn{
+width:42px;
+height:42px;
+border-radius:14px;
+background:var(--card);
+color:var(--text);
+box-shadow:var(--shadow);
+}
+
+.screen{
+display:none;
+padding:10px 16px 20px;
+animation:fade .2s ease;
+}
+
+.screen.active{
+display:block;
+}
+
+@keyframes fade{
+from{opacity:0;transform:translateY(6px)}
+to{opacity:1;transform:none}
+}
+
+.hero{
+background:linear-gradient(135deg,#6d28d9,#a855f7);
+color:#fff;
+border-radius:28px;
+padding:25px;
+margin:8px 0 20px;
+position:relative;
+overflow:hidden;
+box-shadow:0 15px 35px rgba(124,58,237,.25);
+}
+
+.hero:after{
+content:"";
+position:absolute;
+width:180px;
+height:180px;
+border-radius:50%;
+background:rgba(255,255,255,.12);
+right:-50px;
+top:-70px;
+}
+
+.hero h1{
+margin:0 0 5px;
+font-size:31px;
+}
+
+.hero p{
+margin:0;
+opacity:.85;
+}
+
+.section-title{
+display:flex;
+justify-content:space-between;
+align-items:center;
+margin:20px 2px 12px;
+}
+
+.section-title h2{
+margin:0;
+font-size:19px;
+}
+
+.section-title button{
+color:var(--primary);
+background:none;
+font-size:13px;
+font-weight:700;
+}
+
+.game-grid{
+display:grid;
+grid-template-columns:repeat(2,1fr);
+gap:13px;
+}
+
+@media(min-width:650px){
+.game-grid{
+grid-template-columns:repeat(3,1fr);
+}
+}
+
+.game-card{
+background:var(--card);
+border:1px solid var(--border);
+border-radius:22px;
+padding:15px;
+box-shadow:var(--shadow);
+position:relative;
+overflow:hidden;
+transition:.18s;
+}
+
+.game-card:active{
+transform:scale(.97);
+}
+
+.game-icon{
+width:56px;
+height:56px;
+border-radius:18px;
+display:grid;
+place-items:center;
+font-size:29px;
+margin-bottom:12px;
+background:linear-gradient(135deg,#ede9fe,#ddd6fe);
+}
+
+body.dark .game-icon{
+background:#29233d;
+}
+
+.game-card h3{
+margin:0 0 4px;
+font-size:16px;
+}
+
+.game-card p{
+margin:0;
+font-size:12px;
+color:var(--muted);
+}
+
+.fav{
+position:absolute;
+right:10px;
+top:10px;
+background:none;
+color:#aaa;
+font-size:20px;
+}
+
+.fav.on{
+color:#f59e0b;
+}
+
+.stat-grid{
+display:grid;
+grid-template-columns:repeat(3,1fr);
+gap:10px;
+}
+
+.stat{
+background:var(--card);
+border:1px solid var(--border);
+border-radius:18px;
+padding:14px;
+}
+
+.stat strong{
+display:block;
+font-size:22px;
+}
+
+.stat span{
+color:var(--muted);
+font-size:11px;
+}
+
+.bottom-nav{
+position:fixed;
+bottom:0;
+left:50%;
+transform:translateX(-50%);
+width:min(900px,100%);
+padding:9px 12px calc(9px + env(safe-area-inset-bottom));
+background:var(--card);
+backdrop-filter:blur(18px);
+border-top:1px solid var(--border);
+display:grid;
+grid-template-columns:repeat(5,1fr);
+z-index:100;
+}
+
+.nav-btn{
+background:none;
+color:var(--muted);
+font-size:10px;
+padding:5px;
+}
+
+.nav-btn div{
+font-size:21px;
+margin-bottom:2px;
+}
+
+.nav-btn.active{
+color:var(--primary);
+font-weight:800;
+}
+
+.back{
+background:var(--card);
+color:var(--text);
+border:1px solid var(--border);
+border-radius:13px;
+padding:9px 14px;
+margin-bottom:12px;
+}
+
+.game-shell{
+background:var(--card);
+border:1px solid var(--border);
+border-radius:25px;
+padding:15px;
+box-shadow:var(--shadow);
+}
+
+.game-top{
+display:flex;
+justify-content:space-between;
+align-items:center;
+margin-bottom:14px;
+}
+
+.game-top h2{
+margin:0;
+font-size:20px;
+}
+
+.score-box{
+text-align:right;
+}
+
+.score-box small{
+color:var(--muted);
+font-size:10px;
+}
+
+.score-box strong{
+display:block;
+font-size:21px;
+}
+
+.controls{
+display:flex;
+gap:8px;
+flex-wrap:wrap;
+margin-top:14px;
+}
+
+.primary{
+background:var(--primary);
+color:#fff;
+border-radius:13px;
+padding:10px 15px;
+font-weight:750;
+}
+
+.secondary{
+background:var(--bg);
+color:var(--text);
+border:1px solid var(--border);
+border-radius:13px;
+padding:10px 15px;
+}
+
+select,input{
+background:var(--bg);
+color:var(--text);
+border:1px solid var(--border);
+border-radius:12px;
+padding:10px;
+}
+
+/* MATCH 3 */
+
+.match-board{
+display:grid;
+grid-template-columns:repeat(8,1fr);
+gap:4px;
+max-width:460px;
+margin:auto;
+touch-action:none;
+}
+
+.gem{
+aspect-ratio:1;
+border-radius:12px;
+display:grid;
+place-items:center;
+font-size:clamp(18px,6vw,31px);
+cursor:pointer;
+transition:.15s;
+box-shadow:inset 0 -4px 7px rgba(0,0,0,.15);
+}
+
+.gem.selected{
+transform:scale(.83);
+outline:3px solid #fff;
+box-shadow:0 0 0 4px var(--primary);
+}
+
+/* BUBBLE */
+
+.bubble-wrap{
+position:relative;
+width:100%;
+max-width:460px;
+margin:auto;
+background:#101522;
+border-radius:20px;
+overflow:hidden;
+}
+
+#bubbleCanvas{
+display:block;
+width:100%;
+touch-action:none;
+}
+
+/* 2048 */
+
+.board2048{
+width:min(430px,100%);
+aspect-ratio:1;
+background:#bbada0;
+padding:9px;
+border-radius:14px;
+display:grid;
+grid-template-columns:repeat(4,1fr);
+gap:9px;
+margin:auto;
+}
+
+.tile{
+background:rgba(238,228,218,.35);
+border-radius:9px;
+display:grid;
+place-items:center;
+font-size:clamp(20px,8vw,38px);
+font-weight:900;
+}
+
+.tile.v2{background:#eee4da;color:#776e65}
+.tile.v4{background:#ede0c8;color:#776e65}
+.tile.v8{background:#f2b179;color:#fff}
+.tile.v16{background:#f59563;color:#fff}
+.tile.v32{background:#f67c5f;color:#fff}
+.tile.v64{background:#f65e3b;color:#fff}
+.tile.v128{background:#edcf72;color:#fff;font-size:30px}
+.tile.v256{background:#edcc61;color:#fff;font-size:30px}
+.tile.v512{background:#edc850;color:#fff;font-size:30px}
+.tile.v1024{background:#edc53f;color:#fff;font-size:25px}
+.tile.v2048{background:#edc22e;color:#fff;font-size:24px}
+
+/* TIC TAC TOE */
+
+.ttt{
+width:min(400px,100%);
+margin:auto;
+display:grid;
+grid-template-columns:repeat(3,1fr);
+gap:9px;
+}
+
+.ttt button{
+aspect-ratio:1;
+border-radius:18px;
+background:var(--bg);
+color:var(--text);
+font-size:clamp(45px,16vw,85px);
+font-weight:900;
+}
+
+/* MEMORY */
+
+.memory{
+display:grid;
+gap:8px;
+max-width:460px;
+margin:auto;
+}
+
+.memory.easy{grid-template-columns:repeat(4,1fr)}
+.memory.medium{grid-template-columns:repeat(4,1fr)}
+.memory.hard{grid-template-columns:repeat(6,1fr)}
+
+.card-memory{
+aspect-ratio:1;
+perspective:700px;
+cursor:pointer;
+}
+
+.card-inner{
+width:100%;
+height:100%;
+position:relative;
+transition:.35s;
+transform-style:preserve-3d;
+}
+
+.card-memory.flipped .card-inner{
+transform:rotateY(180deg);
+}
+
+.card-face{
+position:absolute;
+inset:0;
+border-radius:13px;
+display:grid;
+place-items:center;
+backface-visibility:hidden;
+}
+
+.card-front{
+background:linear-gradient(135deg,#7c3aed,#a855f7);
+color:#fff;
+font-size:21px;
+}
+
+.card-back{
+background:var(--bg);
+transform:rotateY(180deg);
+font-size:clamp(22px,7vw,38px);
+}
+
+/* SNAKE */
+
+.snake-wrap{
+max-width:450px;
+margin:auto;
+}
+
+#snakeCanvas{
+width:100%;
+display:block;
+background:#10151d;
+border-radius:20px;
+touch-action:none;
+}
+
+.dpad{
+width:180px;
+margin:15px auto 0;
+display:grid;
+grid-template-columns:repeat(3,1fr);
+gap:6px;
+}
+
+.dpad button{
+aspect-ratio:1;
+border-radius:13px;
+background:var(--bg);
+color:var(--text);
+font-size:22px;
+}
+
+.dpad .up{
+grid-column:2;
+}
+
+.profile{
+text-align:center;
+background:var(--card);
+border:1px solid var(--border);
+border-radius:25px;
+padding:25px;
+box-shadow:var(--shadow);
+}
+
+.avatar{
+width:90px;
+height:90px;
+margin:auto;
+border-radius:30px;
+display:grid;
+place-items:center;
+background:linear-gradient(135deg,#7c3aed,#ec4899);
+color:#fff;
+font-size:38px;
+font-weight:900;
+}
+
+.setting-row{
+display:flex;
+justify-content:space-between;
+align-items:center;
+padding:15px 0;
+border-bottom:1px solid var(--border);
+}
+
+.setting-row:last-child{
+border:0;
+}
+
+.toggle{
+width:48px;
+height:27px;
+border-radius:20px;
+background:#aaa;
+padding:3px;
+}
+
+.toggle span{
+display:block;
+width:21px;
+height:21px;
+border-radius:50%;
+background:#fff;
+transition:.2s;
+}
+
+.toggle.on{
+background:var(--primary);
+}
+
+.toggle.on span{
+transform:translateX(21px);
+}
+
+.achievement{
+display:flex;
+gap:12px;
+align-items:center;
+padding:13px;
+border:1px solid var(--border);
+border-radius:17px;
+margin-bottom:9px;
+}
+
+.achievement .badge{
+font-size:28px;
+}
+
+.locked{
+opacity:.4;
+}
+
+.empty-state{
+padding:30px;
+text-align:center;
+color:var(--muted);
+background:var(--card);
+border-radius:20px;
+border:1px dashed var(--border);
+}
+
+.toast{
+position:fixed;
+left:50%;
+bottom:90px;
+transform:translateX(-50%) translateY(20px);
+background:#15151e;
+color:#fff;
+padding:11px 17px;
+border-radius:30px;
+opacity:0;
+pointer-events:none;
+transition:.25s;
+z-index:900;
+font-size:13px;
+}
+
+.toast.show{
+opacity:1;
+transform:translateX(-50%);
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<header>
+<div class="logo">MG<span>MULTI</span></div>
+<button class="icon-btn" onclick="openSettings()">⚙️</button>
+</header>
+
+<section id="home" class="screen active">
+
+<div class="hero">
+<h1>PLAY ANYWHERE.</h1>
+<p>NO INTERNET REQUIRED.</p>
+</div>
+
+<div class="stat-grid">
+
+<div class="stat">
+<strong id="homeGames">0</strong>
+<span>Games Played</span>
+</div>
+
+<div class="stat">
+<strong id="homeScore">0</strong>
+<span>Total Score</span>
+</div>
+
+<div class="stat">
+<strong id="homeAchievements">0</strong>
+<span>Achievements</span>
+</div>
+
+</div>
+
+<div class="section-title">
+<h2>Recently Played</h2>
+</div>
+
+<div id="recentHome"></div>
+
+<div class="section-title">
+<h2>All Games</h2>
+<button onclick="showScreen('games')">View all</button>
+</div>
+
+<div id="homeGamesGrid" class="game-grid"></div>
+
+</section>
+
+<section id="games" class="screen">
+
+<div class="section-title">
+<h2>All Games</h2>
+</div>
+
+<div id="gamesGrid" class="game-grid"></div>
+
+</section>
+
+<section id="favorites" class="screen">
+
+<div class="section-title">
+<h2>⭐ Favorites</h2>
+</div>
+
+<div id="favoritesGrid" class="game-grid"></div>
+
+</section>
+
+<section id="scores" class="screen">
+
+<div class="section-title">
+<h2>🏆 High Scores</h2>
+</div>
+
+<div id="scoresList"></div>
+
+</section>
+
+<section id="profile" class="screen">
+
+<div class="profile">
+<div class="avatar">MG</div>
+<h2>MGMULTI Player</h2>
+<p style="color:var(--muted)">Offline Gamer</p>
+</div>
+
+<div class="section-title">
+<h2>Statistics</h2>
+</div>
+
+<div class="stat-grid">
+
+<div class="stat">
+<strong id="profilePlayed">0</strong>
+<span>Games</span>
+</div>
+
+<div class="stat">
+<strong id="profileScore">0</strong>
+<span>Score</span>
+</div>
+
+<div class="stat">
+<strong id="profileAch">0</strong>
+<span>Badges</span>
+</div>
+
+</div>
+
+<div class="section-title">
+<h2>🏅 Achievements</h2>
+</div>
+
+<div id="achievementList"></div>
+
+<div class="section-title">
+<h2>Backup</h2>
+</div>
+
+<div class="controls">
+
+<button class="primary" onclick="exportBackup()">
+Export Backup
+</button>
+
+<button class="secondary" onclick="document.getElementById('importFile').click()">
+Import Backup
+</button>
+
+<input id="importFile"
+type="file"
+accept=".json"
+hidden
+onchange="importBackup(event)">
+
+</div>
+
+</section>
+
+<section id="gameScreen" class="screen">
+
+<button class="back" onclick="leaveGame()">← Back to Games</button>
+
+<div id="gameContainer"></div>
+
+</section>
+
+<section id="settings" class="screen">
+
+<button class="back" onclick="showScreen('home')">
+← Back
+</button>
+
+<div class="section-title">
+<h2>⚙️ Settings</h2>
+</div>
+
+<div class="game-shell">
+
+<div class="setting-row">
+<span>Dark Theme</span>
+<button id="themeToggle"
+class="toggle"
+onclick="toggleTheme()">
+<span></span>
+</button>
+</div>
+
+<div class="setting-row">
+<span>Sound Effects</span>
+<button id="soundToggle"
+class="toggle"
+onclick="toggleSound()">
+<span></span>
+</button>
+</div>
+
+<div class="setting-row">
+<span>Reset All Data</span>
+<button class="secondary" onclick="resetData()">
+Reset
+</button>
+</div>
+
+</div>
+
+</section>
+
+</div>
+
+<nav class="bottom-nav">
+
+<button class="nav-btn active"
+onclick="showScreen('home',this)">
+<div>🏠</div>
+Home
+</button>
+
+<button class="nav-btn"
+onclick="showScreen('games',this)">
+<div>🎮</div>
+Games
+</button>
+
+<button class="nav-btn"
+onclick="showScreen('favorites',this)">
+<div>⭐</div>
+Favorites
+</button>
+
+<button class="nav-btn"
+onclick="showScreen('scores',this)">
+<div>🏆</div>
+Scores
+</button>
+
+<button class="nav-btn"
+onclick="showScreen('profile',this)">
+<div>👤</div>
+Profile
+</button>
+
+</nav>
+
+<div id="toast" class="toast"></div>
+  <script>
+/* =========================================================
+   MGMULTI v1 — CORE ENGINE
+========================================================= */
+
+const GAMES={
+  match3:{
+    id:"match3",
+    name:"Gem Blast",
+    desc:"Original Match-3",
+    icon:"💎"
+  },
+  bubble:{
+    id:"bubble",
+    name:"Bubble Burst",
+    desc:"Bubble Shooter",
+    icon:"🔵"
+  },
+  ttt:{
+    id:"ttt",
+    name:"Tic-Tac-Toe",
+    desc:"Classic strategy",
+    icon:"⭕"
+  },
+  game2048:{
+    id:"game2048",
+    name:"2048",
+    desc:"Number puzzle",
+    icon:"🔢"
+  },
+  memory:{
+    id:"memory",
+    name:"Memory Match",
+    desc:"Train your memory",
+    icon:"🧠"
+  },
+  snake:{
+    id:"snake",
+    name:"Snake",
+    desc:"Classic arcade",
+    icon:"🐍"
+  }
+};
+
+const DEFAULT={
+  favorites:[],
+  scores:{},
+  recent:[],
+  stats:{
+    played:0,
+    totalScore:0
+  },
+  achievements:[],
+  settings:{
+    dark:false,
+    sound:true
+  }
+};
+
+let DATA=loadData();
+let currentGame=null;
+let gameCleanup=null;
+
+function loadData(){
+  try{
+    const saved=JSON.parse(
+      localStorage.getItem("mgmultiData")
+    );
+
+    return Object.assign({},DEFAULT,saved||{});
+  }catch(e){
+    return JSON.parse(JSON.stringify(DEFAULT));
+  }
+}
+
+function save(){
+  localStorage.setItem(
+    "mgmultiData",
+    JSON.stringify(DATA)
+  );
+}
+
+function formatNum(n){
+  return Number(n||0).toLocaleString();
+}
+
+function showToast(text){
+  const t=document.getElementById("toast");
+
+  t.textContent=text;
+  t.classList.add("show");
+
+  clearTimeout(showToast.timer);
+
+  showToast.timer=setTimeout(()=>{
+    t.classList.remove("show");
+  },1800);
+}
+
+function playSound(type="click"){
+  if(!DATA.settings.sound)return;
+
+  try{
+    const AC=
+      window.AudioContext||
+      window.webkitAudioContext;
+
+    if(!AC)return;
+
+    const ac=new AC();
+
+    const osc=ac.createOscillator();
+    const gain=ac.createGain();
+
+    osc.type="sine";
+
+    osc.frequency.value=
+      type==="match"?520:
+      type==="win"?760:
+      type==="lose"?150:
+      330;
+
+    gain.gain.setValueAtTime(
+      .05,
+      ac.currentTime
+    );
+
+    gain.gain.exponentialRampToValueAtTime(
+      .001,
+      ac.currentTime+.12
+    );
+
+    osc.connect(gain);
+    gain.connect(ac.destination);
+
+    osc.start();
+    osc.stop(ac.currentTime+.13);
+  }catch(e){}
+}
+
+/* =========================================================
+   NAVIGATION
+========================================================= */
+
+function showScreen(id,btn){
+
+  if(gameCleanup){
+    try{
+      gameCleanup();
+    }catch(e){}
+
+    gameCleanup=null;
+  }
+
+  document
+    .querySelectorAll(".screen")
+    .forEach(x=>x.classList.remove("active"));
+
+  const target=document.getElementById(id);
+
+  if(target){
+    target.classList.add("active");
+  }
+
+  if(btn){
+    document
+      .querySelectorAll(".nav-btn")
+      .forEach(x=>x.classList.remove("active"));
+
+    btn.classList.add("active");
+  }
+
+  if(id==="home")renderHome();
+  if(id==="games")renderGames();
+  if(id==="favorites")renderFavorites();
+  if(id==="scores")renderScores();
+  if(id==="profile")renderProfile();
+}
+
+function openSettings(){
+  showScreen("settings");
+  updateSettingsUI();
+}
+
+/* =========================================================
+   SETTINGS
+========================================================= */
+
+function toggleTheme(){
+
+  DATA.settings.dark=!DATA.settings.dark;
+
+  document.body.classList.toggle(
+    "dark",
+    DATA.settings.dark
+  );
+
+  save();
+  updateSettingsUI();
+}
+
+function toggleSound(){
+
+  DATA.settings.sound=!DATA.settings.sound;
+
+  save();
+  updateSettingsUI();
+
+  playSound();
+}
+
+function updateSettingsUI(){
+
+  document
+    .getElementById("themeToggle")
+    .classList.toggle(
+      "on",
+      DATA.settings.dark
+    );
+
+  document
+    .getElementById("soundToggle")
+    .classList.toggle(
+      "on",
+      DATA.settings.sound
+    );
+}
+
+/* =========================================================
+   GAME CARDS
+========================================================= */
+
+function renderGameCard(g){
+
+  const fav=
+    DATA.favorites.includes(g.id);
+
+  return `
+    <div class="game-card"
+         onclick="startGame('${g.id}')">
+
+      <button
+        class="fav ${fav?"on":""}"
+        onclick="
+          event.stopPropagation();
+          toggleFavorite('${g.id}')
+        ">
+        ${fav?"★":"☆"}
+      </button>
+
+      <div class="game-icon">
+        ${g.icon}
+      </div>
+
+      <h3>${g.name}</h3>
+
+      <p>${g.desc}</p>
+
+    </div>
+  `;
+}
+
+function renderGames(){
+
+  document.getElementById("gamesGrid")
+    .innerHTML=
+    Object.values(GAMES)
+      .map(renderGameCard)
+      .join("");
+}
+
+function renderFavorites(){
+
+  const list=
+    Object.values(GAMES)
+      .filter(g=>
+        DATA.favorites.includes(g.id)
+      );
+
+  document.getElementById("favoritesGrid")
+    .innerHTML=
+
+    list.length
+
+    ?list.map(renderGameCard).join("")
+
+    :`
+      <div class="empty-state"
+           style="grid-column:1/-1">
+
+        No favorite games yet.<br>
+        Tap ☆ on a game to add it.
+
+      </div>
+    `;
+}
+
+function renderHome(){
+
+  document.getElementById("homeGames")
+    .textContent=DATA.stats.played;
+
+  document.getElementById("homeScore")
+    .textContent=formatNum(
+      DATA.stats.totalScore
+    );
+
+  document.getElementById("homeAchievements")
+    .textContent=DATA.achievements.length;
+
+  const recent=
+    DATA.recent
+      .map(id=>GAMES[id])
+      .filter(Boolean)
+      .slice(0,3);
+
+  document.getElementById("recentHome")
+    .innerHTML=
+
+    recent.length
+
+    ?`
+      <div class="game-grid">
+        ${recent.map(renderGameCard).join("")}
+      </div>
+    `
+
+    :`
+      <div class="empty-state">
+        Start a game to see it here.
+      </div>
+    `;
+
+  document.getElementById("homeGamesGrid")
+    .innerHTML=
+    Object.values(GAMES)
+      .map(renderGameCard)
+      .join("");
+}
+
+function renderScores(){
+
+  document.getElementById("scoresList")
+    .innerHTML=
+
+    Object.values(GAMES)
+      .map(g=>{
+
+        const score=
+          DATA.scores[g.id]||0;
+
+        return `
+          <div
+            class="game-shell"
+            style="
+              margin-bottom:10px;
+              display:flex;
+              align-items:center;
+              gap:15px
+            "
+          >
+
+            <div
+              class="game-icon"
+              style="margin:0"
+            >
+              ${g.icon}
+            </div>
+
+            <div style="flex:1">
+              <strong>${g.name}</strong>
+
+              <div
+                style="
+                  color:var(--muted);
+                  font-size:12px
+                "
+              >
+                Best Score
+              </div>
+            </div>
+
+            <strong style="font-size:22px">
+              ${formatNum(score)}
+            </strong>
+
+          </div>
+        `;
+      })
+      .join("");
+}
+
+/* =========================================================
+   ACHIEVEMENTS
+========================================================= */
+
+const ACHIEVEMENTS=[
+  [
+    "first",
+    "🎮",
+    "First Game",
+    "Play your first game."
+  ],
+  [
+    "score1000",
+    "⭐",
+    "1K Club",
+    "Reach 1,000 total points."
+  ],
+  [
+    "score10000",
+    "🔥",
+    "10K Club",
+    "Reach 10,000 total points."
+  ],
+  [
+    "games10",
+    "🏅",
+    "Dedicated",
+    "Play 10 games."
+  ],
+  [
+    "favorite",
+    "💜",
+    "Collector",
+    "Favorite 3 games."
+  ],
+  [
+    "allgames",
+    "👑",
+    "MGMULTI Master",
+    "Play all 6 games."
+  ]
+];
+
+function checkAchievements(){
+
+  const unlock=[];
+
+  if(DATA.stats.played>=1)
+    unlock.push("first");
+
+  if(DATA.stats.totalScore>=1000)
+    unlock.push("score1000");
+
+  if(DATA.stats.totalScore>=10000)
+    unlock.push("score10000");
+
+  if(DATA.stats.played>=10)
+    unlock.push("games10");
+
+  if(DATA.favorites.length>=3)
+    unlock.push("favorite");
+
+  const played=new Set(DATA.recent);
+
+  if(played.size>=6)
+    unlock.push("allgames");
+
+  unlock.forEach(id=>{
+
+    if(!DATA.achievements.includes(id)){
+
+      DATA.achievements.push(id);
+
+      showToast(
+        "🏆 Achievement unlocked!"
+      );
+
+      playSound("win");
+    }
+
+  });
+
+  save();
+}
+
+function renderProfile(){
+
+  document.getElementById("profilePlayed")
+    .textContent=DATA.stats.played;
+
+  document.getElementById("profileScore")
+    .textContent=formatNum(
+      DATA.stats.totalScore
+    );
+
+  document.getElementById("profileAch")
+    .textContent=DATA.achievements.length;
+
+  document.getElementById("achievementList")
+    .innerHTML=
+
+    ACHIEVEMENTS.map(a=>{
+
+      const unlocked=
+        DATA.achievements.includes(a[0]);
+
+      return `
+        <div
+          class="achievement
+          ${unlocked?"":"locked"}"
+        >
+
+          <div class="badge">
+            ${a[1]}
+          </div>
+
+          <div>
+            <strong>${a[2]}</strong>
+
+            <div
+              style="
+                font-size:12px;
+                color:var(--muted)
+              "
+            >
+              ${a[3]}
+            </div>
+          </div>
+
+        </div>
+      `;
+    })
+    .join("");
+}
+
+/* =========================================================
+   FAVORITES / SCORE / BACKUP
+========================================================= */
+
+function toggleFavorite(id){
+
+  if(DATA.favorites.includes(id)){
+
+    DATA.favorites=
+      DATA.favorites.filter(
+        x=>x!==id
+      );
+
+  }else{
+
+    DATA.favorites.push(id);
+
+  }
+
+  save();
+  checkAchievements();
+
+  renderHome();
+  renderGames();
+  renderFavorites();
+
+  showToast(
+    DATA.favorites.includes(id)
+    ?"Added to favorites"
+    :"Removed from favorites"
+  );
+}
+
+function startGame(id){
+
+  if(gameCleanup){
+
+    try{
+      gameCleanup();
+    }catch(e){}
+
+    gameCleanup=null;
+  }
+
+  currentGame=id;
+
+  DATA.stats.played++;
+
+  DATA.recent=[
+    id,
+    ...DATA.recent.filter(
+      x=>x!==id
+    )
+  ].slice(0,10);
+
+  save();
+  checkAchievements();
+
+  showScreen("gameScreen");
+
+  const container=
+    document.getElementById(
+      "gameContainer"
+    );
+
+  if(id==="match3")
+    gameCleanup=initMatch3(container);
+
+  if(id==="bubble")
+    gameCleanup=initBubble(container);
+
+  if(id==="ttt")
+    gameCleanup=initTTT(container);
+
+  if(id==="game2048")
+    gameCleanup=init2048(container);
+
+  if(id==="memory")
+    gameCleanup=initMemory(container);
+
+  if(id==="snake")
+    gameCleanup=initSnake(container);
+}
+
+function leaveGame(){
+
+  if(gameCleanup){
+
+    try{
+      gameCleanup();
+    }catch(e){}
+
+    gameCleanup=null;
+  }
+
+  currentGame=null;
+
+  showScreen("games");
+}
+
+function finishScore(id,score){
+
+  score=Math.max(
+    0,
+    Math.floor(score)
+  );
+
+  DATA.stats.totalScore+=score;
+
+  if(
+    score>(DATA.scores[id]||0)
+  ){
+
+    DATA.scores[id]=score;
+
+    showToast(
+      "🏆 New High Score!"
+    );
+  }
+
+  save();
+  checkAchievements();
+}
+
+function resetData(){
+
+  if(
+    !confirm(
+      "Reset all MGMULTI progress?"
+    )
+  )return;
+
+  localStorage.removeItem(
+    "mgmultiData"
+  );
+
+  DATA=loadData();
+
+  document.body.classList.remove(
+    "dark"
+  );
+
+  updateSettingsUI();
+  renderHome();
+
+  showToast(
+    "All data reset"
+  );
+}
+
+function exportBackup(){
+
+  const blob=new Blob(
+    [
+      JSON.stringify(
+        DATA,
+        null,
+        2
+      )
+    ],
+    {
+      type:"application/json"
+    }
+  );
+
+  const a=document.createElement("a");
+
+  a.href=
+    URL.createObjectURL(blob);
+
+  a.download=
+    "mgmulti-backup.json";
+
+  a.click();
+
+  URL.revokeObjectURL(a.href);
+
+  showToast(
+    "Backup exported"
+  );
+}
+
+function importBackup(e){
+
+  const file=e.target.files[0];
+
+  if(!file)return;
+
+  const reader=new FileReader();
+
+  reader.onload=()=>{
+
+    try{
+
+      const imported=
+        JSON.parse(
+          reader.result
+        );
+
+      if(
+        !imported.scores||
+        !imported.settings
+      ){
+        throw new Error("Invalid");
+      }
+
+      DATA=Object.assign(
+        {},
+        DEFAULT,
+        imported
+      );
+
+      save();
+
+      document.body.classList.toggle(
+        "dark",
+        DATA.settings.dark
+      );
+
+      updateSettingsUI();
+      renderHome();
+
+      showToast(
+        "Backup imported"
+      );
+
+    }catch(err){
+
+      alert(
+        "Invalid MGMULTI backup file."
+      );
+    }
+  };
+
+  reader.readAsText(file);
+}
+
+/* =========================================================
+   GAME 1 — GEM BLAST MATCH-3
+========================================================= */
+
+function initMatch3(container){
+
+  let board=[];
+  let selected=null;
+  let score=0;
+  let moves=30;
+  let running=true;
+
+  const colors=[
+    "💎",
+    "🔥",
+    "🌟",
+    "🍀",
+    "💜",
+    "⚡"
+  ];
+
+  const N=8;
+
+  container.innerHTML=`
+
+    <div class="game-shell">
+
+      <div class="game-top">
+
+        <h2>💎 Gem Blast</h2>
+
+        <div class="score-box">
+          <small>SCORE</small>
+          <strong id="mScore">0</strong>
+        </div>
+
+      </div>
+
+      <div
+        style="
+          display:flex;
+          justify-content:space-between;
+          margin-bottom:12px;
+          color:var(--muted);
+          font-size:13px
+        "
+      >
+
+        <span>Moves</span>
+
+        <strong id="mMoves">
+          30
+        </strong>
+
+      </div>
+
+      <div
+        id="matchBoard"
+        class="match-board"
+      ></div>
+
+      <div class="controls">
+
+        <button
+          class="primary"
+          id="mRestart"
+        >
+          Restart
+        </button>
+
+        <button
+          class="secondary"
+          id="mPause"
+        >
+          Pause
+        </button>
+
+      </div>
+
+    </div>
+  `;
+
+  const boardEl=
+    document.getElementById(
+      "matchBoard"
+    );
+
+  function randomGem(){
+    return Math.floor(
+      Math.random()*colors.length
+    );
+  }
+
+  function createBoard(){
+
+    board=
+      Array.from(
+        {length:N},
+        ()=>Array(N).fill(0)
+      );
+
+    for(let r=0;r<N;r++){
+
+      for(let c=0;c<N;c++){
+
+        let v;
+
+        do{
+
+          v=randomGem();
+
+        }while(
+
+          (
+            c>=2&&
+            board[r][c-1]===v&&
+            board[r][c-2]===v
+          )
+
+          ||
+
+          (
+            r>=2&&
+            board[r-1][c]===v&&
+            board[r-2][c]===v
+          )
+        );
+
+        board[r][c]=v;
+      }
+    }
+  }
+
+  function render(){
+
+    boardEl.innerHTML="";
+
+    board.forEach((row,r)=>{
+
+      row.forEach((v,c)=>{
+
+        const el=
+          document.createElement("div");
+
+        el.className=
+          "gem"+
+          (
+            selected&&
+            selected.r===r&&
+            selected.c===c
+            ?" selected"
+            :""
+          );
+
+        el.textContent=
+          colors[v];
+
+        el.dataset.r=r;
+        el.dataset.c=c;
+
+        boardEl.appendChild(el);
+
+      });
+    });
+
+    document.getElementById(
+      "mScore"
+    ).textContent=
+      formatNum(score);
+
+    document.getElementById(
+      "mMoves"
+    ).textContent=
+      moves;
+  }
+
+  function swapRaw(
+    r1,c1,r2,c2
+  ){
+
+    [
+      board[r1][c1],
+      board[r2][c2]
+    ]=[
+      board[r2][c2],
+      board[r1][c1]
+    ];
+  }
+
+  function findMatches(){
+
+    const set=new Set();
+
+    /* horizontal */
+
+    for(let r=0;r<N;r++){
+
+      let start=0;
+
+      for(let c=1;c<=N;c++){
+
+        if(
+          c<N&&
+          board[r][c]===
+          board[r][start]
+        ){
+          continue;
+        }
+
+        if(c-start>=3){
+
+          for(
+            let x=start;
+            x<c;
+            x++
+          ){
+            set.add(
+              `${r},${x}`
+            );
+          }
+        }
+
+        start=c;
+      }
+    }
+
+    /* vertical */
+
+    for(let c=0;c<N;c++){
+
+      let start=0;
+
+      for(let r=1;r<=N;r++){
+
+        if(
+          r<N&&
+          board[r][c]===
+          board[start][c]
+        ){
+          continue;
+        }
+
+        if(r-start>=3){
+
+          for(
+            let x=start;
+            x<r;
+            x++
+          ){
+            set.add(
+              `${x},${c}`
+            );
+          }
+        }
+
+        start=r;
+      }
+    }
+
+    return [
+      ...set
+    ].map(x=>
+      x.split(",").map(Number)
+    );
+  }
+
+  function selectCell(r,c){
+
+    if(!running)return;
+
+    if(!selected){
+
+      selected={r,c};
+
+      render();
+
+      return;
+    }
+
+    const old={
+      ...selected
+    };
+
+    const dr=
+      Math.abs(old.r-r);
+
+    const dc=
+      Math.abs(old.c-c);
+
+    if(dr+dc!==1){
+
+      selected={r,c};
+
+      render();
+
+      return;
+    }
+
+    swapRaw(
+      old.r,
+      old.c,
+      r,
+      c
+    );
+
+    if(
+      findMatches().length===0
+    ){
+
+      swapRaw(
+        old.r,
+        old.c,
+        r,
+        c
+      );
+
+      selected=null;
+
+      render();
+
+      playSound("lose");
+
+      return;
+    }
+
+    selected=null;
+    moves--;
+
+    render();
+
+    resolveMatches();
+
+    if(moves<=0){
+
+      running=false;
+
+      setTimeout(()=>{
+
+        finishScore(
+          "match3",
+          score
+        );
+
+        alert(
+          "Game Over!\nScore: "+
+          score
+        );
+
+      },300);
+    }
+  }
+
+  function resolveMatches(){
+
+    const matches=
+      findMatches();
+
+    if(!matches.length){
+
+      render();
+
+      return;
+    }
+
+    const bonus=
+      matches.length>=5
+      ?100
+      :matches.length>=4
+      ?50
+      :0;
+
+    score+=
+      matches.length*20+
+      bonus;
+
+    playSound("match");
+
+    matches.forEach(([r,c])=>{
+      board[r][c]=null;
+    });
+
+    render();
+
+    setTimeout(()=>{
+
+      for(let c=0;c<N;c++){
+
+        let write=N-1;
+
+        for(
+          let r=N-1;
+          r>=0;
+          r--
+        ){
+
+          if(
+            board[r][c]!==null
+          ){
+
+            board[write][c]=
+              board[r][c];
+
+            write--;
+          }
+        }
+
+        while(write>=0){
+
+          board[write][c]=
+            randomGem();
+
+          write--;
+        }
+      }
+
+      render();
+
+      setTimeout(
+        resolveMatches,
+        100
+      );
+
+    },150);
+
+    finishScore(
+      "match3",
+      score
+    );
+  }
+
+  boardEl.addEventListener(
+    "click",
+    e=>{
+
+      const gem=
+        e.target.closest(".gem");
+
+      if(!gem)return;
+
+      selectCell(
+        Number(gem.dataset.r),
+        Number(gem.dataset.c)
+      );
+    }
+  );
+
+  function restart(){
+
+    score=0;
+    moves=30;
+    selected=null;
+    running=true;
+
+    createBoard();
+    render();
+  }
+
+  document.getElementById(
+    "mRestart"
+  ).onclick=restart;
+
+  document.getElementById(
+    "mPause"
+  ).onclick=function(){
+
+    running=!running;
+
+    this.textContent=
+      running
+      ?"Pause"
+      :"Resume";
+  };
+
+  createBoard();
+  render();
+
+  return ()=>{
+
+    running=false;
+
+    boardEl.replaceChildren();
+  };
+}
+
+/* =========================================================
+   GAME 2 — BUBBLE BURST
+========================================================= */
+
+function initBubble(container){
+
+  container.innerHTML=`
+
+    <div class="game-shell">
+
+      <div class="game-top">
+
+        <h2>🔵 Bubble Burst</h2>
+
+        <div class="score-box">
+          <small>SCORE</small>
+          <strong id="bScore">0</strong>
+        </div>
+
+      </div>
+
+      <div
+        style="
+          display:flex;
+          justify-content:space-between;
+          margin-bottom:10px;
+          color:var(--muted);
+          font-size:12px
+        "
+      >
+
+        <span>
+          Level <b id="bLevel">1</b>
+        </span>
+
+        <span>
+          Next:
+          <b id="bNext">🔴</b>
+        </span>
+
+      </div>
+
+      <div class="bubble-wrap">
+
+        <canvas
+          id="bubbleCanvas"
+          width="460"
+          height="650"
+        ></canvas>
+
+      </div>
+
+      <div class="controls">
+
+        <button
+          class="primary"
+          id="bRestart"
+        >
+          Restart
+        </button>
+
+        <button
+          class="secondary"
+          id="bPause"
+        >
+          Pause
+        </button>
+
+      </div>
+
+    </div>
+  `;
+
+  const canvas=
+    document.getElementById(
+      "bubbleCanvas"
+    );
+
+  const ctx=
+    canvas.getContext("2d");
+
+  const W=460;
+  const H=650;
+
+  let bubble
+  /* =========================================================
+   GAME 3 — TIC-TAC-TOE
+========================================================= */
+
+function initTTT(container){
+
+  let board=
+    Array(9).fill("");
+
+  let turn="X";
+  let mode="computer";
+  let difficulty="medium";
+  let gameOver=false;
+
+  container.innerHTML=`
+
+    <div class="game-shell">
+
+      <div class="game-top">
+
+        <h2>⭕ Tic-Tac-Toe</h2>
+
+        <div class="score-box">
+          <small>BEST</small>
+          <strong id="tttStatus">X's turn</strong>
+        </div>
+
+      </div>
+
+      <div
+        style="
+          display:flex;
+          gap:8px;
+          margin-bottom:14px;
+          flex-wrap:wrap
+        "
+      >
+
+        <select id="tttMode">
+
+          <option value="computer">
+            Player vs Computer
+          </option>
+
+          <option value="pvp">
+            Player vs Player
+          </option>
+
+        </select>
+
+        <select id="tttDifficulty">
+
+          <option value="easy">
+            Easy
+          </option>
+
+          <option value="medium" selected>
+            Medium
+          </option>
+
+          <option value="hard">
+            Hard
+          </option>
+
+        </select>
+
+      </div>
+
+      <div
+        id="tttBoard"
+        class="ttt"
+      ></div>
+
+      <div class="controls">
+
+        <button
+          class="primary"
+          id="tttRestart"
+        >
+          New Game
+        </button>
+
+      </div>
+
+    </div>
+  `;
+
+  const boardEl=
+    document.getElementById(
+      "tttBoard"
+    );
+
+  const statusEl=
+    document.getElementById(
+      "tttStatus"
+    );
+
+  const modeEl=
+    document.getElementById(
+      "tttMode"
+    );
+
+  const diffEl=
+    document.getElementById(
+      "tttDifficulty"
+    );
+
+  function render(){
+
+    boardEl.innerHTML=
+      board.map((v,i)=>`
+
+        <button
+          data-i="${i}"
+        >
+          ${v}
+        </button>
+
+      `).join("");
+
+    boardEl.querySelectorAll(
+      "button"
+    ).forEach(btn=>{
+
+      btn.onclick=()=>{
+
+        const i=
+          Number(btn.dataset.i);
+
+        playerMove(i);
+      };
+    });
+
+    statusEl.textContent=
+      gameOver
+      ?"Game Over"
+      :turn+"'s turn";
+
+    diffEl.disabled=
+      modeEl.value==="pvp";
+  }
+
+  function winner(b=board){
+
+    const wins=[
+      [0,1,2],
+      [3,4,5],
+      [6,7,8],
+      [0,3,6],
+      [1,4,7],
+      [2,5,8],
+      [0,4,8],
+      [2,4,6]
+    ];
+
+    for(const line of wins){
+
+      const [a,b1,c]=line;
+
+      if(
+        b[a]&&
+        b[a]===b[b1]&&
+        b[a]===b[c]
+      ){
+        return b[a];
+      }
+    }
+
+    if(
+      b.every(Boolean)
+    ){
+      return "draw";
+    }
+
+    return null;
+  }
+
+  function playerMove(i){
+
+    if(
+      gameOver||
+      board[i]
+    )return;
+
+    if(
+      modeEl.value==="computer"&&
+      turn!=="X"
+    )return;
+
+    board[i]=turn;
+
+    playSound("click");
+
+    const result=
+      winner();
+
+    if(result){
+
+      endGame(result);
+
+      return;
+    }
+
+    turn=
+      turn==="X"
+      ?"O"
+      :"X";
+
+    render();
+
+    if(
+      modeEl.value==="computer"&&
+      turn==="O"
+    ){
+
+      setTimeout(
+        computerMove,
+        250
+      );
+    }
+  }
+
+  function computerMove(){
+
+    if(gameOver)return;
+
+    const move=
+      chooseComputerMove();
+
+    if(move===-1)return;
+
+    board[move]="O";
+
+    playSound("click");
+
+    const result=
+      winner();
+
+    if(result){
+
+      endGame(result);
+
+      return;
+    }
+
+    turn="X";
+
+    render();
+  }
+
+  function chooseComputerMove(){
+
+    const empty=
+      board
+        .map(
+          (v,i)=>
+            v
+            ?""
+            :i
+        )
+        .filter(
+          v=>v!==""
+        );
+
+    if(!empty.length)
+      return -1;
+
+    if(
+      difficulty==="easy"
+    ){
+
+      return empty[
+        Math.floor(
+          Math.random()*
+          empty.length
+        )
+      ];
+    }
+
+    /* hard = minimax */
+
+    if(
+      difficulty==="hard"
+    ){
+
+      let best=-Infinity;
+      let bestMove=empty[0];
+
+      for(const i of empty){
+
+        board[i]="O";
+
+        const value=
+          minimax(
+            board,
+            false
+          );
+
+        board[i]="";
+
+        if(value>best){
+
+          best=value;
+          bestMove=i;
+        }
+      }
+
+      return bestMove;
+    }
+
+    /* medium:
+       win > block > center > random
+    */
+
+    for(const i of empty){
+
+      board[i]="O";
+
+      if(winner()==="O"){
+
+        board[i]="";
+
+        return i;
+      }
+
+      board[i]="";
+    }
+
+    for(const i of empty){
+
+      board[i]="X";
+
+      if(winner()==="X"){
+
+        board[i]="";
+
+        return i;
+      }
+
+      board[i]="";
+    }
+
+    if(
+      empty.includes(4)
+    )return 4;
+
+    const corners=
+      empty.filter(
+        i=>[0,2,6,8].includes(i)
+      );
+
+    if(corners.length){
+
+      return corners[
+        Math.floor(
+          Math.random()*
+          corners.length
+        )
+      ];
+    }
+
+    return empty[
+      Math.floor(
+        Math.random()*
+        empty.length
+      )
+    ];
+  }
+
+  function minimax(
+    b,
+    maximizing
+  ){
+
+    const result=
+      winner(b);
+
+    if(result==="O")
+      return 10;
+
+    if(result==="X")
+      return -10;
+
+    if(result==="draw")
+      return 0;
+
+    const empty=
+      b
+        .map(
+          (v,i)=>
+            v
+            ?""
+            :i
+        )
+        .filter(
+          v=>v!==""
+        );
+
+    if(maximizing){
+
+      let best=-Infinity;
+
+      for(const i of empty){
+
+        b[i]="O";
+
+        best=Math.max(
+          best,
+          minimax(
+            b,
+            false
+          )
+        );
+
+        b[i]="";
+      }
+
+      return best;
+    }
+
+    let best=Infinity;
+
+    for(const i of empty){
+
+      b[i]="X";
+
+      best=Math.min(
+        best,
+        minimax(
+          b,
+          true
+        )
+      );
+
+      b[i]="";
+    }
+
+    return best;
+  }
+
+  function endGame(result){
+
+    gameOver=true;
+
+    render();
+
+    if(result==="draw"){
+
+      showToast("🤝 Draw!");
+
+      return;
+    }
+
+    const wonByPlayer=
+      result==="X";
+
+    const points=
+      wonByPlayer
+      ?100
+      :0;
+
+    finishScore(
+      "ttt",
+      points
+    );
+
+    if(wonByPlayer){
+
+      playSound("win");
+
+      showToast(
+        "🎉 You win!"
+      );
+
+    }else{
+
+      playSound("lose");
+
+      showToast(
+        "Computer wins"
+      );
+    }
+  }
+
+  function restart(){
+
+    board=Array(9).fill("");
+    turn="X";
+    gameOver=false;
+
+    render();
+  }
+
+  modeEl.onchange=()=>{
+
+    mode=
+      modeEl.value;
+
+    restart();
+  };
+
+  diffEl.onchange=restart;
+
+  document.getElementById(
+    "tttRestart"
+  ).onclick=restart;
+
+  restart();
+
+  return ()=>{
+    gameOver=true;
+  };
+}
+
+
+/* =========================================================
+   GAME 4 — 2048
+========================================================= */
+
+function init2048(container){
+
+  let board=
+    Array(16).fill(0);
+
+  let score=0;
+  let best=
+    DATA.scores.game2048||0;
+
+  let won=false;
+  let ended=false;
+  let paused=false;
+
+  container.innerHTML=`
+
+    <div class="game-shell">
+
+      <div class="game-top">
+
+        <h2>🔢 2048</h2>
+
+        <div
+          style="
+            display:flex;
+            gap:7px
+          "
+        >
+
+          <div class="score-box">
+            <small>SCORE</small>
+            <strong id="twoScore">0</strong>
+          </div>
+
+          <div class="score-box">
+            <small>BEST</small>
+            <strong id="twoBest">
+              ${formatNum(best)}
+            </strong>
+          </div>
+
+        </div>
+
+      </div>
+
+      <div
+        id="board2048"
+        class="board2048"
+      ></div>
+
+      <p
+        style="
+          color:var(--muted);
+          text-align:center;
+          font-size:12px
+        "
+      >
+        Swipe or use your keyboard arrows.
+      </p>
+
+      <div class="controls">
+
+        <button
+          class="primary"
+          id="twoRestart"
+        >
+          Restart
+        </button>
+
+        <button
+          class="secondary"
+          id="twoPause"
+        >
+          Pause
+        </button>
+
+      </div>
+
+    </div>
+  `;
+
+  const el=
+    document.getElementById(
+      "board2048"
+    );
+
+  function emptyCells(){
+
+    return board
+      .map(
+        (v,i)=>
+          v===0
+          ?i
+          :null
+      )
+      .filter(
+        v=>v!==null
+      );
+  }
+
+  function addRandom(){
+
+    const cells=
+      emptyCells();
+
+    if(!cells.length)
+      return;
+
+    const i=
+      cells[
+        Math.floor(
+          Math.random()*
+          cells.length
+        )
+      ];
+
+    board[i]=
+      Math.random()<.9
+      ?2
+      :4;
+  }
+
+  function start(){
+
+    board=
+      Array(16).fill(0);
+
+    score=0;
+    won=false;
+    ended=false;
+    paused=false;
+
+    addRandom();
+    addRandom();
+
+    render();
+  }
+
+  function render(){
+
+    el.innerHTML=
+      board.map(v=>`
+
+        <div
+          class="tile ${
+            v
+            ? "v"+v
+            :""
+          }"
+        >
+          ${v||""}
+        </div>
+
+      `).join("");
+
+    document.getElementById(
+      "twoScore"
+    ).textContent=
+      formatNum(score);
+
+    document.getElementById(
+      "twoBest"
+    ).textContent=
+      formatNum(
+        Math.max(
+          best,
+          score
+        )
+      );
+  }
+
+  function slideLine(line){
+
+    const values=
+      line.filter(
+        v=>v!==0
+      );
+
+    const result=[];
+    let gained=0;
+
+    for(
+      let i=0;
+      i<values.length;
+      i++
+    ){
+
+      if(
+        values[i]===
+        values[i+1]
+      ){
+
+        const n=
+          values[i]*2;
+
+        result.push(n);
+
+        gained+=n;
+
+        i++;
+
+      }else{
+
+        result.push(
+          values[i]
+        );
+      }
+    }
+
+    while(
+      result.length<4
+    ){
+      result.push(0);
+    }
+
+    return {
+      result,
+      gained
+    };
+  }
+
+  function move(dir){
+
+    if(
+      ended||
+      paused
+    )return;
+
+    const old=
+      board.slice();
+
+    let gained=0;
+
+    if(
+      dir==="left"||
+      dir==="right"
+    ){
+
+      for(let r=0;r<4;r++){
+
+        let line=[];
+
+        for(let c=0;c<4;c++){
+
+          line.push(
+            board[
+              r*4+c
+            ]
+          );
+        }
+
+        if(dir==="right")
+          line.reverse();
+
+        const out=
+          slideLine(line);
+
+        if(dir==="right")
+          out.result.reverse();
+
+        for(let c=0;c<4;c++){
+
+          board[
+            r*4+c
+          ]=
+            out.result[c];
+        }
+
+        gained+=
+          out.gained;
+      }
+
+    }else{
+
+      for(let c=0;c<4;c++){
+
+        let line=[];
+
+        for(let r=0;r<4;r++){
+
+          line.push(
+            board[
+              r*4+c
+            ]
+          );
+        }
+
+        if(dir==="down")
+          line.reverse();
+
+        const out=
+          slideLine(line);
+
+        if(dir==="down")
+          out.result.reverse();
+
+        for(let r=0;r<4;r++){
+
+          board[
+            r*4+c
+          ]=
+            out.result[r];
+        }
+
+        gained+=
+          out.gained;
+      }
+    }
+
+    const changed=
+      board.some(
+        (v,i)=>
+          v!==old[i]
+      );
+
+    if(!changed)
+      return;
+
+    score+=gained;
+
+    addRandom();
+
+    render();
+
+    playSound(
+      gained
+      ?"match"
+      :"click"
+    );
+
+    if(
+      !won&&
+      board.includes(2048)
+    ){
+
+      won=true;
+
+      playSound("win");
+
+      showToast(
+        "🎉 You reached 2048!"
+      );
+    }
+
+    if(!canMove()){
+
+      ended=true;
+
+      best=Math.max(
+        best,
+        score
+      );
+
+      finishScore(
+        "game2048",
+        score
+      );
+
+      setTimeout(()=>{
+
+        alert(
+          "Game Over!\nScore: "+
+          score
+        );
+
+      },100);
+    }
+
+    best=Math.max(
+      best,
+      score
+    );
+
+    save();
+  }
+
+  function canMove(){
+
+    if(
+      board.includes(0)
+    )return true;
+
+    for(let r=0;r<4;r++){
+
+      for(let c=0;c<4;c++){
+
+        const i=r*4+c;
+
+        if(
+          c<3&&
+          board[i]===
+          board[i+1]
+        )return true;
+
+        if(
+          r<3&&
+          board[i]===
+          board[i+4]
+        )return true;
+      }
+    }
+
+    return false;
+  }
+
+  function key(e){
+
+    const map={
+      ArrowLeft:"left",
+      ArrowRight:"right",
+      ArrowUp:"up",
+      ArrowDown:"down"
+    };
+
+    if(map[e.key]){
+
+      e.preventDefault();
+
+      move(map[e.key]);
+    }
+  }
+
+  let sx=0;
+  let sy=0;
+
+  function touchStart(e){
+
+    const p=
+      e.touches[0];
+
+    sx=p.clientX;
+    sy=p.clientY;
+  }
+
+  function touchEnd(e){
+
+    const p=
+      e.changedTouches[0];
+
+    const dx=
+      p.clientX-sx;
+
+    const dy=
+      p.clientY-sy;
+
+    if(
+      Math.max(
+        Math.abs(dx),
+        Math.abs(dy)
+      )<30
+    )return;
+
+    if(
+      Math.abs(dx)>
+      Math.abs(dy)
+    ){
+
+      move(
+        dx>0
+        ?"right"
+        :"left"
+      );
+
+    }else{
+
+      move(
+        dy>0
+        ?"down"
+        :"up"
+      );
+    }
+  }
+
+  window.addEventListener(
+    "keydown",
+    key
+  );
+
+  el.addEventListener(
+    "touchstart",
+    touchStart,
+    {passive:true}
+  );
+
+  el.addEventListener(
+    "touchend",
+    touchEnd,
+    {passive:true}
+  );
+
+  document.getElementById(
+    "twoRestart"
+  ).onclick=start;
+
+  document.getElementById(
+    "twoPause"
+  ).onclick=function(){
+
+    paused=!paused;
+
+    this.textContent=
+      paused
+      ?"Resume"
+      :"Pause";
+  };
+
+  start();
+
+  return ()=>{
+
+    window.removeEventListener(
+      "keydown",
+      key
+    );
+
+    ended=true;
+    paused=true;
+  };
+}
+  /* =========================================================
+   GAME 5 — MEMORY MATCH
+========================================================= */
+
+function initMemory(container){
+
+  let difficulty="medium";
+  let cards=[];
+  let first=null;
+  let second=null;
+  let lock=false;
+  let moves=0;
+  let matches=0;
+  let score=0;
+  let seconds=0;
+  let timer=null;
+  let started=false;
+  let finished=false;
+
+  const symbols=[
+    "🍎","🚀","🐯","⚽","🎵","🌈",
+    "🔥","🍕","🐼","⭐","🎮","🦁",
+    "🍔","🌍","🎁","🚗","🐸","💎"
+  ];
+
+  container.innerHTML=`
+
+    <div class="game-shell">
+
+      <div class="game-top">
+
+        <h2>🧠 Memory Match</h2>
+
+        <div class="score-box">
+          <small>SCORE</small>
+          <strong id="memScore">0</strong>
+        </div>
+
+      </div>
+
+      <div
+        style="
+          display:flex;
+          justify-content:space-between;
+          align-items:center;
+          margin-bottom:12px;
+          gap:8px;
+          flex-wrap:wrap
+        "
+      >
+
+        <select id="memDifficulty">
+
+          <option value="easy">
+            Easy — 8 cards
+          </option>
+
+          <option value="medium" selected>
+            Medium — 16 cards
+          </option>
+
+          <option value="hard">
+            Hard — 24 cards
+          </option>
+
+        </select>
+
+        <div
+          style="
+            font-size:12px;
+            color:var(--muted)
+          "
+        >
+          ⏱ <b id="memTime">0</b>s
+          &nbsp; • &nbsp;
+          Moves: <b id="memMoves">0</b>
+        </div>
+
+      </div>
+
+      <div
+        id="memoryBoard"
+        class="memory medium"
+      ></div>
+
+      <div class="controls">
+
+        <button
+          class="primary"
+          id="memRestart"
+        >
+          New Game
+        </button>
+
+        <button
+          class="secondary"
+          id="memPause"
+        >
+          Pause
+        </button>
+
+      </div>
+
+    </div>
+  `;
+
+  const boardEl=
+    document.getElementById(
+      "memoryBoard"
+    );
+
+  const diffEl=
+    document.getElementById(
+      "memDifficulty"
+    );
+
+  function setup(){
+
+    clearInterval(timer);
+
+    first=null;
+    second=null;
+    lock=false;
+    moves=0;
+    matches=0;
+    score=0;
+    seconds=0;
+    started=false;
+    finished=false;
+
+    let pairs=
+      difficulty==="easy"
+      ?4
+      :difficulty==="medium"
+      ?8
+      :12;
+
+    const chosen=
+      symbols.slice(
+        0,
+        pairs
+      );
+
+    cards=[
+      ...chosen,
+      ...chosen
+    ]
+      .sort(
+        ()=>Math.random()-.5
+      )
+      .map(
+        (symbol,index)=>({
+          id:index,
+          symbol,
+          flipped:false,
+          matched:false
+        })
+      );
+
+    boardEl.className=
+      "memory "+
+      difficulty;
+
+    render();
+  }
+
+  function render(){
+
+    boardEl.innerHTML=
+      cards.map(card=>`
+
+        <div
+          class="
+            card-memory
+            ${card.flipped||card.matched
+              ?"flipped"
+              :""}
+          "
+          data-id="${card.id}"
+        >
+
+          <div class="card-inner">
+
+            <div class="card-face card-front">
+              ?
+            </div>
+
+            <div class="card-face card-back">
+              ${card.symbol}
+            </div>
+
+          </div>
+
+        </div>
+
+      `).join("");
+
+    boardEl
+      .querySelectorAll(
+        ".card-memory"
+      )
+      .forEach(el=>{
+
+        el.onclick=()=>{
+
+          flip(
+            Number(
+              el.dataset.id
+            )
+          );
+        };
+      });
+
+    document.getElementById(
+      "memScore"
+    ).textContent=
+      formatNum(score);
+
+    document.getElementById(
+      "memMoves"
+    ).textContent=
+      moves;
+
+    document.getElementById(
+      "memTime"
+    ).textContent=
+      seconds;
+  }
+
+  function startTimer(){
+
+    if(started)return;
+
+    started=true;
+
+    timer=setInterval(()=>{
+
+      if(!finished){
+
+        seconds++;
+
+        document.getElementById(
+          "memTime"
+        ).textContent=
+          seconds;
+      }
+
+    },1000);
+  }
+
+  function flip(id){
+
+    if(
+      lock||
+      finished
+    )return;
+
+    const card=
+      cards.find(
+        c=>c.id===id
+      );
+
+    if(
+      !card||
+      card.flipped||
+      card.matched
+    )return;
+
+    startTimer();
+
+    card.flipped=true;
+
+    playSound("click");
+
+    render();
+
+    if(!first){
+
+      first=card;
+
+      return;
+    }
+
+    second=card;
+    moves++;
+
+    lock=true;
+
+    render();
+
+    if(
+      first.symbol===
+      second.symbol
+    ){
+
+      setTimeout(()=>{
+
+        first.matched=true;
+        second.matched=true;
+
+        matches++;
+
+        score+=
+          Math.max(
+            20,
+            120-
+            seconds*2-
+            moves
+          );
+
+        first=null;
+        second=null;
+        lock=false;
+
+        playSound("match");
+
+        render();
+
+        if(
+          matches===
+          cards.length/2
+        ){
+
+          finish();
+
+        }
+
+      },350);
+
+    }else{
+
+      setTimeout(()=>{
+
+        first.flipped=false;
+        second.flipped=false;
+
+        first=null;
+        second=null;
+        lock=false;
+
+        render();
+
+      },700);
+    }
+  }
+
+  function finish(){
+
+    finished=true;
+
+    clearInterval(timer);
+
+    const timeBonus=
+      Math.max(
+        0,
+        500-
+        seconds*5
+      );
+
+    const moveBonus=
+      Math.max(
+        0,
+        300-
+        moves*10
+      );
+
+    score+=
+      timeBonus+
+      moveBonus;
+
+    finishScore(
+      "memory",
+      score
+    );
+
+    playSound("win");
+
+    setTimeout(()=>{
+
+      alert(
+        "🎉 Memory Complete!\n"+
+        "Score: "+score+
+        "\nTime: "+seconds+"s"+
+        "\nMoves: "+moves
+      );
+
+    },150);
+
+    render();
+  }
+
+  diffEl.onchange=()=>{
+
+    difficulty=
+      diffEl.value;
+
+    setup();
+  };
+
+  document.getElementById(
+    "memRestart"
+  ).onclick=setup;
+
+  document.getElementById(
+    "memPause"
+  ).onclick=function(){
+
+    if(finished)return;
+
+    if(
+      this.textContent===
+      "Pause"
+    ){
+
+      this.textContent=
+        "Resume";
+
+      lock=true;
+
+      boardEl.style.opacity=".35";
+
+    }else{
+
+      this.textContent=
+        "Pause";
+
+      lock=false;
+
+      boardEl.style.opacity="1";
+    }
+  };
+
+  setup();
+
+  return ()=>{
+
+    clearInterval(timer);
+    finished=true;
+    lock=true;
+  };
+}
+
+
+/* =========================================================
+   GAME 6 — SNAKE
+========================================================= */
+
+function initSnake(container){
+
+  let canvas;
+  let ctx;
+
+  let snake=[];
+  let food={x:0,y:0};
+
+  let direction={
+    x:1,
+    y:0
+  };
+
+  let nextDirection={
+    x:1,
+    y:0
+  };
+
+  let score=0;
+  let speed=130;
+  let running=true;
+  let paused=false;
+  let timer=null;
+
+  const SIZE=20;
+
+  container.innerHTML=`
+
+    <div class="game-shell">
+
+      <div class="game-top">
+
+        <h2>🐍 Snake</h2>
+
+        <div class="score-box">
+          <small>SCORE</small>
+          <strong id="snakeScore">0</strong>
+        </div>
+
+      </div>
+
+      <div class="snake-wrap">
+
+        <canvas
+          id="snakeCanvas"
+          width="400"
+          height="400"
+        ></canvas>
+
+        <div class="dpad">
+
+          <button
+            class="up"
+            data-dir="up"
+          >
+            ▲
+          </button>
+
+          <button data-dir="left">
+            ◀
+          </button>
+
+          <button data-dir="down">
+            ▼
+          </button>
+
+          <button data-dir="right">
+            ▶
+          </button>
+
+        </div>
+
+      </div>
+
+      <div class="controls">
+
+        <button
+          class="primary"
+          id="snakeRestart"
+        >
+          Restart
+        </button>
+
+        <button
+          class="secondary"
+          id="snakePause"
+        >
+          Pause
+        </button>
+
+      </div>
+
+      <p
+        style="
+          color:var(--muted);
+          text-align:center;
+          font-size:12px
+        "
+      >
+        Swipe on the board or use
+        arrow keys.
+      </p>
+
+    </div>
+  `;
+
+  canvas=
+    document.getElementById(
+      "snakeCanvas"
+    );
+
+  ctx=
+    canvas.getContext("2d");
+
+  const cells=
+    canvas.width/SIZE;
+
+  function reset(){
+
+    clearInterval(timer);
+
+    snake=[
+      {
+        x:10,
+        y:10
+      },
+      {
+        x:9,
+        y:10
+      },
+      {
+        x:8,
+        y:10
+      }
+    ];
+
+    direction={
+      x:1,
+      y:0
+    };
+
+    nextDirection={
+      x:1,
+      y:0
+    };
+
+    score=0;
+    speed=130;
+    running=true;
+    paused=false;
+
+    placeFood();
+
+    document.getElementById(
+      "snakePause"
+    ).textContent=
+      "Pause";
+
+    draw();
+
+    timer=setInterval(
+      tick,
+      speed
+    );
+  }
+
+  function placeFood(){
+
+    let valid=false;
+
+    while(!valid){
+
+      food={
+        x:
+          Math.floor(
+            Math.random()*cells
+          ),
+
+        y:
+          Math.floor(
+            Math.random()*cells
+          )
+      };
+
+      valid=
+        !snake.some(
+          s=>
+            s.x===food.x&&
+            s.y===food.y
+        );
+    }
+  }
+
+  function tick(){
+
+    if(
+      !running||
+      paused
+    )return;
+
+    direction=
+      nextDirection;
+
+    const head={
+      x:
+        snake[0].x+
+        direction.x,
+
+      y:
+        snake[0].y+
+        direction.y
+    };
+
+    if(
+      head.x<0||
+      head.x>=cells||
+      head.y<0||
+      head.y>=cells||
+      snake.some(
+        s=>
+          s.x===head.x&&
+          s.y===head.y
+      )
+    ){
+
+      gameOver();
+
+      return;
+    }
+
+    snake.unshift(head);
+
+    if(
+      head.x===food.x&&
+      head.y===food.y
+    ){
+
+      score+=10;
+
+      speed=
+        Math.max(
+          55,
+          130-
+          Math.floor(score/50)*8
+        );
+
+      clearInterval(timer);
+
+      timer=setInterval(
+        tick,
+        speed
+      );
+
+      placeFood();
+
+      playSound("match");
+
+    }else{
+
+      snake.pop();
+    }
+
+    document.getElementById(
+      "snakeScore"
+    ).textContent=
+      formatNum(score);
+
+    draw();
+  }
+
+  function draw(){
+
+    ctx.fillStyle=
+      "#10151d";
+
+    ctx.fillRect(
+      0,
+      0,
+      canvas.width,
+      canvas.height
+    );
+
+    /* grid */
+
+    ctx.strokeStyle=
+      "rgba(255,255,255,.035)";
+
+    ctx.lineWidth=1;
+
+    for(
+      let i=0;
+      i<=cells;
+      i++
+    ){
+
+      ctx.beginPath();
+
+      ctx.moveTo(
+        i*SIZE,
+        0
+      );
+
+      ctx.lineTo(
+        i*SIZE,
+        canvas.height
+      );
+
+      ctx.stroke();
+
+      ctx.beginPath();
+
+      ctx.moveTo(
+        0,
+        i*SIZE
+      );
+
+      ctx.lineTo(
+        canvas.width,
+        i*SIZE
+      );
+
+      ctx.stroke();
+    }
+
+    /* food */
+
+    ctx.beginPath();
+
+    ctx.fillStyle=
+      "#ef4444";
+
+    ctx.arc(
+      food.x*SIZE+
+      SIZE/2,
+
+      food.y*SIZE+
+      SIZE/2,
+
+      SIZE*.38,
+
+      0,
+      Math.PI*2
+    );
+
+    ctx.fill();
+
+    /* snake */
+
+    snake.forEach(
+      (s,i)=>{
+
+        const x=
+          s.x*SIZE+2;
+
+        const y=
+          s.y*SIZE+2;
+
+        ctx.fillStyle=
+          i===0
+          ?" #a855f7"
+          :"#7c3aed";
+
+        ctx.fillRect(
+          x,
+          y,
+          SIZE-4,
+          SIZE-4
+        );
+
+        if(i===0){
+
+          ctx.fillStyle=
+            "#fff";
+
+          ctx.beginPath();
+
+          ctx.arc(
+            x+7,
+            y+7,
+            2,
+            0,
+            Math.PI*2
+          );
+
+          ctx.arc(
+            x+13,
+            y+7,
+            2,
+            0,
+            Math.PI*2
+          );
+
+          ctx.fill();
+        }
+      }
+    );
+
+    if(paused){
+
+      ctx.fillStyle=
+        "rgba(0,0,0,.55)";
+
+      ctx.fillRect(
+        0,
+        0,
+        canvas.width,
+        canvas.height
+      );
+
+      ctx.fillStyle="#fff";
+
+      ctx.font=
+        "bold 28px system-ui";
+
+      ctx.textAlign="center";
+
+      ctx.fillText(
+        "PAUSED",
+        canvas.width/2,
+        canvas.height/2
+      );
+    }
+  }
+
+  function setDirection(name){
+
+    const dirs={
+
+      up:{
+        x:0,
+        y:-1
+      },
+
+      down:{
+        x:0,
+        y:1
+      },
+
+      left:{
+        x:-1,
+        y:0
+      },
+
+      right:{
+        x:1,
+        y:0
+      }
+
+    };
+
+    const d=dirs[name];
+
+    if(!d)return;
+
+    if(
+      d.x===
+        -direction.x&&
+      d.y===
+        -direction.y
+    ){
+      return;
+    }
+
+    nextDirection=d;
+  }
+
+  function key(e){
+
+    const map={
+
+      ArrowUp:"up",
+      w:"up",
+      W:"up",
+
+      ArrowDown:"down",
+      s:"down",
+      S:"down",
+
+      ArrowLeft:"left",
+      a:"left",
+      A:"left",
+
+      ArrowRight:"right",
+      d:"right",
+      D:"right"
+
+    };
+
+    if(map[e.key]){
+
+      e.preventDefault();
+
+      setDirection(
+        map[e.key]
+      );
+    }
+  }
+
+  let sx=0;
+  let sy=0;
+
+  function touchStart(e){
+
+    const p=
+      e.touches[0];
+
+    sx=p.clientX;
+    sy=p.clientY;
+  }
+
+  function touchEnd(e){
+
+    const p=
+      e.changedTouches[0];
+
+    const dx=
+      p.clientX-sx;
+
+    const dy=
+      p.clientY-sy;
+
+    if(
+      Math.max(
+        Math.abs(dx),
+        Math.abs(dy)
+      )<25
+    )return;
+
+    if(
+      Math.abs(dx)>
+      Math.abs(dy)
+    ){
+
+      setDirection(
+        dx>0
+        ?"right"
+        :"left"
+      );
+
+    }else{
+
+      setDirection(
+        dy>0
+        ?"down"
+        :"up"
+      );
+    }
+  }
+
+  function gameOver(){
+
+    running=false;
+
+    clearInterval(timer);
+
+    finishScore(
+      "snake",
+      score
+    );
+
+    playSound("lose");
+
+    setTimeout(()=>{
+
+      alert(
+        "🐍 Game Over!\nScore: "+
+        score
+      );
+
+    },100);
+  }
+
+  document
+    .querySelectorAll(
+      ".dpad button"
+    )
+    .forEach(btn=>{
+
+      btn.onclick=()=>{
+
+        setDirection(
+          btn.dataset.dir
+        );
+      };
+    });
+
+  document.getElementById(
+    "snakeRestart"
+  ).onclick=reset;
+
+  document.getElementById(
+    "snakePause"
+  ).onclick=function(){
+
+    if(!running)return;
+
+    paused=!paused;
+
+    this.textContent=
+      paused
+      ?"Resume"
+      :"Pause";
+
+    draw();
+  };
+
+  window.addEventListener(
+    "keydown",
+    key
+  );
+
+  canvas.addEventListener(
+    "touchstart",
+    touchStart,
+    {passive:true}
+  );
+
+  canvas.addEventListener(
+    "touchend",
+    touchEnd,
+    {passive:true}
+  );
+
+  reset();
+
+  return ()=>{
+
+    running=false;
+
+    clearInterval(timer);
+
+    window.removeEventListener(
+      "keydown",
+      key
+    );
+
+    canvas.removeEventListener(
+      "touchstart",
+      touchStart
+    );
+
+    canvas.removeEventListener(
+      "touchend",
+      touchEnd
+    );
+  };
+}
+
+
+/* =========================================================
+   MGMULTI STARTUP
+========================================================= */
+
+function initialiseApp(){
+
+  document.body.classList.toggle(
+    "dark",
+    DATA.settings.dark
+  );
+
+  updateSettingsUI();
+
+  renderHome();
+  renderGames();
+  renderFavorites();
+  renderScores();
+  renderProfile();
+}
+
+initialiseApp();
+
+</script>
+
+</body>
+</html>
